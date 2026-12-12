@@ -1,0 +1,26 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+uploads/
+.ddas-demo/
+__pycache__/
+.venv/
+*.log
+.vscode/
+.kilo/
+/ABOUT.local.md
+/AI Data Contradiction System.pptx
+/backend/frontend/
+/frontend/public/index.html
+/frontend/public/icons.svg
+/frontend/src/context/
+/frontend/src/assets/
+/frontend/eslint.config.js
+/frontend/README.md
+/.presentation-build/
