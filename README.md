@@ -40,7 +40,7 @@ Each report supports up to 2,000 claims, 1 MiB and one value per subject, metric
 
 - **React and Vite** provide report comparison, file registration, duplicate decisions and the admin audit.
 - **Express** validates inputs and handles sessions, comparison and downloads. Exact duplicate candidates use SHA-256. The fallback uses a 5% file-size window and normalized name similarity. The requested file is excluded from its own candidate list.
-- **SQLite** stores the dataset catalog and audit. Uploads use server-selected filenames and download as attachments through the authenticated API.
+- **SQLite** stores the dataset catalog and audit through Node.js's built-in SQLite module. Uploads use server-selected filenames and download as attachments through the authenticated API.
 - **Flask** is an optional local hash service. Install `python_service/requirements.txt` in a virtual environment, run `python python_service/app.py`, and set `PYTHON_HASH_SERVICE=http://127.0.0.1:5001` in `backend/.env`. Node hashes files locally if the service is unavailable.
 
 For regular local operation, use `npm start --prefix backend` without `DDAS_DEMO`. The regular database and upload folder are separate from the demo. The server generates analyst and admin passwords per run unless you set them in `backend/.env`. See [the environment example](backend/.env.example). Sessions expire after eight hours or when the process restarts. This build binds to loopback and is designed for a local demo.

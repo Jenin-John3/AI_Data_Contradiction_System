@@ -1,4 +1,4 @@
-const db = require('./database');
+const { db } = require('./database');
 
 const select = 'SELECT d.*, u.name AS owner_name FROM datasets d JOIN users u ON d.owner_id = u.id';
 const lookup = db.prepare(`${select} WHERE d.id = ?`);

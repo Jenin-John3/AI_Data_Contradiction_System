@@ -7,7 +7,7 @@ const express = require('express');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 const multer = require('multer');
-const db = require('./database');
+const { db } = require('./database');
 const { select, lookup, findDuplicates } = require('./duplicates');
 const { readClaims, compareClaims, MAX_BYTES } = require('./claims');
 const { demo, port, uploadDir, pythonService } = require('./config');
@@ -161,7 +161,8 @@ app.get('/api/datasets', (req, res) => {
   }
   const where = filters.length ? ' WHERE ' + filters.join(' AND ') : '';
   const datasets = db.prepare(select + where + ' ORDER BY d.created_at DESC, d.id DESC').all(...params);
-  const departments = db.prepare('SELECT DISTINCT department FROM datasets ORDER BY department').pluck().all();
+  const departments = db.prepare('SELECT DISTINCT department FROM datasets ORDER BY department').all()
+    .map(({ department }) => department);
   res.json({ datasets: datasets.map(view), departments });
 });
 
@@ -307,7 +308,7 @@ app.post('/api/downloads', (req, res, next) => {
 
 app.get('/api/stats', adminOnly, (_req, res) => {
   res.json({
-    total_datasets: db.prepare('SELECT COUNT(*) FROM datasets').pluck().get(),
+    total_datasets: db.prepare('SELECT COUNT(*) AS count FROM datasets').get().count,
     ...db.prepare(`SELECT COUNT(*) AS total_downloads,
       COUNT(CASE WHEN dl.is_duplicate = 1 THEN 1 END) AS duplicate_alerts,
       COUNT(CASE WHEN dl.action_taken = 'USED_EXISTING' THEN 1 END) AS used_existing,
