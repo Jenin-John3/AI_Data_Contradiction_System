@@ -204,14 +204,15 @@ async function computeHash(file) {
 }
 
 app.post('/api/datasets', upload.single('file'), async (req, res) => {
+  const name = safeText(req.body?.name, 160);
+  const description = safeText(req.body?.description, 1000);
+  const file = req.file;
+  if (!name || !file || (req.body.description && !description)) {
+    if (file) await fsp.rm(file.path, { force: true });
+    return res.status(400).json({ error: 'Provide a name (up to 160 characters), a file, and an optional description (up to 1,000 characters).' });
+  }
   let saved = false;
   try {
-    const name = safeText(req.body?.name, 160);
-    const description = safeText(req.body?.description, 1000);
-    const file = req.file;
-    if (!name || !file || (req.body.description && !description)) {
-      return res.status(400).json({ error: 'Provide a name (up to 160 characters), a file, and an optional description (up to 1,000 characters).' });
-    }
     const extension = path.extname(file.originalname).slice(1).toLowerCase();
     const type = /^[a-z0-9]{1,10}$/.test(extension) ? extension : 'bin';
     const digest = await computeHash(file.path);
@@ -221,7 +222,7 @@ app.post('/api/datasets', upload.single('file'), async (req, res) => {
     const dataset = lookup.get(result.lastInsertRowid);
     res.status(201).json({ dataset: view(dataset), existing_files: findDuplicates(dataset) });
   } finally {
-    if (req.file && !saved) await fsp.rm(req.file.path, { force: true });
+    if (!saved) await fsp.rm(file.path, { force: true });
   }
 });
 
